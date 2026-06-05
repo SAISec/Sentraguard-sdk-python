@@ -1,16 +1,9 @@
-name: sdk-ci
+name: ci
 
 on:
   push:
-    paths:
-      - "python-sdk/**"
+    branches: ["main"]
   pull_request:
-    paths:
-      - "python-sdk/**"
-
-defaults:
-  run:
-    working-directory: python-sdk
 
 jobs:
   test:

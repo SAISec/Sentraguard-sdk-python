@@ -1,17 +1,14 @@
-name: sdk-publish
+name: publish
 
-# Publishes sentraguard-sdk to PyPI on a tag like `sdk-v0.1.0`.
+# Publishes sentraguard-sdk to PyPI on a tag like `v0.1.0`.
 # Uses PyPI Trusted Publishing (OIDC) — no API token stored in secrets.
-# NOTE: confirm the LICENSE and the PyPI project/name are finalized before tagging.
+# Configure the trusted publisher on PyPI for this repo + workflow + the
+# `pypi` environment before tagging a release.
 
 on:
   push:
     tags:
-      - "sdk-v*"
-
-defaults:
-  run:
-    working-directory: python-sdk
+      - "v*"
 
 jobs:
   build:
@@ -27,7 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: python-sdk/dist/*
+          path: dist/*
 
   publish:
     needs: build

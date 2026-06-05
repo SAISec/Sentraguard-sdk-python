@@ -43,9 +43,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://sovereignaisecurity.com"
-Documentation = "https://sovereignaisecurity.com"
-Source = "https://github.com/SAISec/sentraguard_webplugin"
+Homepage = "https://github.com/SAISec/Sentraguard-sdk-python"
+Documentation = "https://github.com/SAISec/Sentraguard-sdk-python/tree/main/docs"
+Source = "https://github.com/SAISec/Sentraguard-sdk-python"
+Issues = "https://github.com/SAISec/Sentraguard-sdk-python/issues"
 
 [project.scripts]
 sentraguard = "sentraguard.cli:main"
