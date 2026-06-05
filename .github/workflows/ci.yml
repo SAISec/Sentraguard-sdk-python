@@ -1,0 +1,35 @@
+name: sdk-ci
+
+on:
+  push:
+    paths:
+      - "python-sdk/**"
+  pull_request:
+    paths:
+      - "python-sdk/**"
+
+defaults:
+  run:
+    working-directory: python-sdk
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev,all]"
+      - name: Lint
+        run: ruff check .
+      - name: Typecheck
+        if: matrix.python-version != '3.9'
+        run: mypy src/sentraguard
+      - name: Test
+        run: pytest -q
