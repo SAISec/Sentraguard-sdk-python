@@ -20,11 +20,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-try:  # Python 3.11+
-    import tomllib as _toml_reader  # type: ignore
-except ModuleNotFoundError:  # pragma: no cover - 3.9/3.10 fall back to no reader
-    _toml_reader = None  # type: ignore
-
 DEFAULT_BASE_URL = "http://127.0.0.1:3001"
 ENV_BASE_URL = "SENTRAGUARD_BASE_URL"
 ENV_API_KEY = "SENTRAGUARD_API_KEY"
@@ -70,13 +65,36 @@ class ClientConfig:
         return ClientConfig(**data)
 
 
+def _parse_creds_text(text: str) -> dict:
+    """Parse the flat ``key = "value"`` credentials file we write ourselves.
+
+    We do NOT depend on a TOML library: ``tomllib`` only exists on Python 3.11+,
+    and the credentials file is a generated, flat set of quoted-string values, so
+    a tiny parser keeps behaviour identical across Python 3.9–3.12 with no extra
+    dependency.
+    """
+    out: dict = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
+            # Reverse the escaping applied in save_credentials().
+            value = value[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+        if key:
+            out[key] = value
+    return out
+
+
 def _read_creds_file() -> dict:
     path = _creds_path()
-    if not path.is_file() or _toml_reader is None:
+    if not path.is_file():
         return {}
     try:
-        with path.open("rb") as fh:
-            return _toml_reader.load(fh)
+        return _parse_creds_text(path.read_text(encoding="utf-8"))
     except Exception:
         return {}
 
